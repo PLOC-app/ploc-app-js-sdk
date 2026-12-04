@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- `sdk.ui.openDevCommunity()` opens the developer community forum.
 - `Wine#getRacks()`, `Wine#getTastingNotes()` and `Wine#getOrders()` return the racks, tasting notes and orders of a wine (each a `Collection`). They use `find({ wineId })` and throw `INVALID_PARAMS` if the wine has no id.
 
 ### Changed

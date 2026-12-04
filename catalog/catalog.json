@@ -1,7 +1,7 @@
 {
   "$schema": "./catalog.schema.json",
   "sdkVersion": "1.0.0",
-  "count": 202,
+  "count": 203,
   "entries": {
     "ui.openWine": {
       "desc": "Open a wine's detail page. Accepts the wine id or an options object.",
@@ -213,6 +213,11 @@
         }
       ],
       "snippet": "await sdk.ui.openCommunity();"
+    },
+    "ui.openDevCommunity": {
+      "desc": "Open the developer community view.",
+      "params": [],
+      "snippet": "await sdk.ui.openDevCommunity();"
     },
     "ui.openMiniApps": {
       "desc": "Open the mini apps view. Same as sdk.miniApps.open.",

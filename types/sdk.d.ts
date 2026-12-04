@@ -122,6 +122,8 @@ declare class UIService {
     openScriptEditorHost(params?: string | ({ script?: string } & SDKOptions)): Promise<unknown>;
     openDrops(): Promise<unknown>;
     openCommunity(params?: SDKOptions): Promise<unknown>;
+    /** Open the developer community forum. */
+    openDevCommunity(): Promise<unknown>;
     openMiniApps(): Promise<unknown>;
     /** Open the native share sheet. A string or an array is a shortcut for `shareFiles`. */
     share(params: string | string[] | ShareParams): Promise<unknown>;

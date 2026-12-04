@@ -392,6 +392,10 @@ class UIService {
         return _gateway.send("uiOpenCommunity", params);
     }
 
+    async openDevCommunity() {
+        return _gateway.send("uiOpenDevCommunity", {});
+    }
+
     async openMiniApps() {
         return _gateway.send("uiOpenMiniApps", {});
     }

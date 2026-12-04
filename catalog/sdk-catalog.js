@@ -134,6 +134,10 @@ window.SDK_CATALOG = {
         params: [{ name: "params", type: "object", optional: true }],
         snippet: "await sdk.ui.openCommunity();"
     },
+    "ui.openDevCommunity": {
+        desc: "Open the developer community view.",
+        snippet: "await sdk.ui.openDevCommunity();"
+    },
     "ui.openMiniApps": {
         desc: "Open the mini apps view. Same as sdk.miniApps.open.",
         snippet: "await sdk.ui.openMiniApps();"
