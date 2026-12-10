@@ -790,6 +790,18 @@ class PloudService {
         return (await _gateway.send("ploudSyncStart", {})) === true;
     }
 
+    async lock() {
+        return (await _gateway.send("ploudLock", {})) === true;
+    }
+
+    async unlock() {
+        return (await _gateway.send("ploudUnlock", {})) === true;
+    }
+
+    async isLocked() {
+        return (await _gateway.send("ploudIsLocked", {})) === true;
+    }
+
     async open() {
         return _gateway.send("uiOpenPloud", {});
     }
@@ -1954,19 +1966,19 @@ class Wine extends Model {
         }
 
         if (data.orders && Array.isArray(data.orders)) {
-            this.orders = data.orders.map(order => new Order(order));
+            this.orders = new Collection(data.orders.map(order => new Order(order)));
         }
 
         if (data.documents && Array.isArray(data.documents)) {
-            this.documents = data.documents.map(document => new Document(document));
+            this.documents = new Collection(data.documents.map(document => new Document(document)));
         }
 
         if (data.rackItems && Array.isArray(data.rackItems)) {
-            this.rackItems = data.rackItems.map(item => new RackItem(item));
+            this.rackItems = new Collection(data.rackItems.map(item => new RackItem(item)));
         }
 
         if (data.tastingNotes && Array.isArray(data.tastingNotes)) {
-            this.tastingNotes = data.tastingNotes.map(note => new TastingNotes(note));
+            this.tastingNotes = new Collection(data.tastingNotes.map(note => new TastingNotes(note)));
         }
     }
 
@@ -2566,7 +2578,7 @@ class TastingNotes extends Model {
         }
 
         if (data.documents && Array.isArray(data.documents)) {
-            this.documents = data.documents.map(document => new Document(document));
+            this.documents = new Collection(data.documents.map(document => new Document(document)));
         }
     }
 
@@ -2732,11 +2744,11 @@ class Rack extends Model {
             : null;
 
         this.rackItems = data.rackItems && Array.isArray(data.rackItems)
-            ? data.rackItems.map(rackItem => new RackItem(rackItem))
+            ? new Collection(data.rackItems.map(rackItem => new RackItem(rackItem)))
             : null;
 
         this.intervals = data.intervals && Array.isArray(data.intervals)
-            ? data.intervals.map(interval => new RackInterval(interval))
+            ? new Collection(data.intervals.map(interval => new RackInterval(interval)))
             : null;
     }
 
@@ -2769,7 +2781,7 @@ class Rack extends Model {
         }
 
         if (!this.rackItems) {
-            this.rackItems = [];
+            this.rackItems = new Collection();
         }
 
         rackItem = new RackItem({ row, column });
@@ -2833,8 +2845,8 @@ class Rack extends Model {
                 x: this.gridCustomNaming.x,
                 y: this.gridCustomNaming.y
             } : null,
-            rackItems: this.rackItems ? this.rackItems.map(item => item.toJSON()) : null,
-            intervals: this.intervals ? this.intervals.map(interval => ({
+            rackItems: this.rackItems ? Array.from(this.rackItems, item => item.toJSON()) : null,
+            intervals: this.intervals ? Array.from(this.intervals, interval => ({
                 type: interval.type,
                 value: interval.value
             })) : null,
@@ -3063,73 +3075,68 @@ class RackItem {
     }
 }
 
-class Collection {
+class Collection extends Array {
     constructor(items = []) {
-        this._items = Array.isArray(items) ? items : [];
-    }
+        if (typeof items === "number") {
+            super(items);
+            return;
+        }
 
-    [Symbol.iterator]() {
-        let index = 0;
-        const items = this._items;
+        super();
 
-        return {
-            next() {
-                if (index < items.length) {
-                    return { value: items[index++], done: false };
-                }
-                return { done: true };
+        if (Array.isArray(items)) {
+            for (const item of items) {
+                this.push(item);
             }
-        };
+        }
     }
 
     forEach(callback) {
-        this._items.forEach(callback);
+        super.forEach(callback);
         return this;
     }
 
     map(callback) {
-        return new Collection(this._items.map(callback));
+        return super.map(callback);
     }
 
     filter(callback) {
-        return new Collection(this._items.filter(callback));
+        return super.filter(callback);
     }
 
     filterBy(prop, value, options = {}) {
         const { ignoreCase = false, mode = "equals" } = options;
 
         if (!ignoreCase && mode === "equals") {
-            return new Collection(
-                this._items.filter(item => this._resolve(item, prop) === value)
-            );
+            return this.filter(item => this._resolve(item, prop) === value);
         }
 
-        return new Collection(
-            this._items.filter(item => {
-                const resolved = this._resolve(item, prop);
+        return this.filter(item => {
+            const resolved = this._resolve(item, prop);
 
-                if (typeof resolved !== "string" || typeof value !== "string") {
-                    return false;
-                }
+            if (typeof resolved !== "string" || typeof value !== "string") {
+                return false;
+            }
 
-                const a = ignoreCase ? resolved.toLocaleLowerCase() : resolved;
-                const b = ignoreCase ? value.toLocaleLowerCase() : value;
+            const a = ignoreCase ? resolved.toLocaleLowerCase() : resolved;
+            const b = ignoreCase ? value.toLocaleLowerCase() : value;
 
-                return mode === "startsWith" ? a.startsWith(b) : a === b;
-            })
-        );
+            return mode === "startsWith" ? a.startsWith(b) : a === b;
+        });
     }
 
     find(prop, value) {
-        return this._items.find(
-            item => this._resolve(item, prop) === value
-        );
+        if (typeof prop === "function") {
+            return super.find(prop, value);
+        }
+
+        return super.find(item => this._resolve(item, prop) === value);
     }
 
     sortBy(prop, direction = "asc") {
         const dir = String(direction).toLowerCase() === "desc" ? -1 : 1;
 
-        const sorted = [...this._items].sort((a, b) => {
+        const sorted = new Collection(this).sort((a, b) => {
             const valA = this._resolve(a, prop);
             const valB = this._resolve(b, prop);
 
@@ -3156,25 +3163,23 @@ class Collection {
             return 0;
         });
 
-        return new Collection(sorted);
+        return sorted;
     }
 
     get count() {
-        return this._items.length;
+        return this.length;
     }
 
     get isEmpty() {
-        return this._items.length === 0;
+        return this.length === 0;
     }
 
     get first() {
-        return this._items.length ? this._items[0] : undefined;
+        return this[0];
     }
 
     get last() {
-        return this._items.length
-            ? this._items[this._items.length - 1]
-            : undefined;
+        return this[this.length - 1];
     }
 
     at(index) {
@@ -3182,15 +3187,11 @@ class Collection {
             return undefined;
         }
 
-        if (index < 0) {
-            index = this._items.length + index;
-        }
-
-        return this._items[index];
+        return super.at(index);
     }
 
     toArray() {
-        return [...this._items];
+        return Array.from(this);
     }
 
     _resolve(item, prop) {
