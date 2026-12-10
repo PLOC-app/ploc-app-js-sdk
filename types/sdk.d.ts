@@ -354,6 +354,11 @@ declare class PloudService {
     readonly STATUS: typeof PloudService.STATUS;
     getInfo(): Promise<PloudInfo>;
     syncNow(): Promise<boolean>;
+    /** Released when the script ends, the mini app closes, or after 2 minutes. Calling it again restarts the delay. */
+    lock(): Promise<boolean>;
+    unlock(): Promise<boolean>;
+    /** True while a script or an editing screen of the app locks the synchronization. */
+    isLocked(): Promise<boolean>;
     open(): Promise<unknown>;
 }
 

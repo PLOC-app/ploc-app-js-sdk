@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- `sdk.ploud.lock()`, `unlock()` and `isLocked()` lock the synchronization with Ploud during a batch of changes. The lock is released when the script ends, when the mini app is closed or reloaded, and after 2 minutes.
 - `Collection#find` also accepts a function, like `Array#find`.
 - `sdk.ui.openDevCommunity()` opens the developer community forum.
 - `Wine#getRacks()`, `Wine#getTastingNotes()` and `Wine#getOrders()` return the racks, tasting notes and orders of a wine (each a `Collection`). They use `find({ wineId })` and throw `INVALID_PARAMS` if the wine has no id.
