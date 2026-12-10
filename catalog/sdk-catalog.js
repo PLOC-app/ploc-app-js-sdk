@@ -710,6 +710,18 @@ window.SDK_CATALOG = {
         desc: "Send the order to synchronize with Ploud now. Return true if accepted; false if not (e.g. cellar locked, see getInfo().cellarLocked). Poll getInfo().status to follow it.",
         snippet: "const ok = await sdk.ploud.syncNow();\nif (!ok) {\n    const info = await sdk.ploud.getInfo();\n    return info.cellarLocked ? \"Cellar locked\" : \"Sync not possible\";\n}\nreturn \"Sync started\";"
     },
+    "ploud.lock": {
+        desc: "Lock the synchronization with Ploud while you make a batch of changes. Always call unlock in a finally block. The lock is also released when the script ends, when the mini app is closed or reloaded, and after 2 minutes. Calling lock again restarts the 2 minutes, so call it regularly during a longer batch; a single unlock releases it. It does not stop a synchronization already running, nor undo changes.",
+        snippet: "await sdk.ploud.lock();\ntry {\n    // your changes\n} finally {\n    await sdk.ploud.unlock();\n}"
+    },
+    "ploud.unlock": {
+        desc: "Release the lock taken with lock, then synchronize.",
+        snippet: "await sdk.ploud.unlock();"
+    },
+    "ploud.isLocked": {
+        desc: "Return true while the synchronization with Ploud is locked, by a script or by an editing screen of the app.",
+        snippet: "return await sdk.ploud.isLocked();"
+    },
     "ploud.open": {
         desc: "Open the Ploud view, where the user can set up the service.",
         snippet: "await sdk.ploud.open();"
@@ -1080,7 +1092,7 @@ window.SDK_CATALOG = {
         snippet: "const wines = await sdk.cellar.wine.getAll();\nreturn wines.filterBy(\"name\", \"cha\", { ignoreCase: true, mode: \"startsWith\" }).count;"
     },
     "Collection#find": {
-        desc: "Get the first item whose property (dotted path allowed) equals a value, or undefined.",
+        desc: "Get the first item whose property (dotted path allowed) equals a value, or for which a function returns true.",
         params: [{ name: "prop", type: "string" }, { name: "value", type: "any" }],
         snippet: "const wines = await sdk.cellar.wine.getAll();\nreturn wines.find(\"vintage\", 2015)?.name;"
     },

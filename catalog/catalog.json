@@ -1,7 +1,7 @@
 {
   "$schema": "./catalog.schema.json",
   "sdkVersion": "1.0.0",
-  "count": 203,
+  "count": 206,
   "entries": {
     "ui.openWine": {
       "desc": "Open a wine's detail page. Accepts the wine id or an options object.",
@@ -1313,6 +1313,21 @@
       "params": [],
       "snippet": "const ok = await sdk.ploud.syncNow();\nif (!ok) {\n    const info = await sdk.ploud.getInfo();\n    return info.cellarLocked ? \"Cellar locked\" : \"Sync not possible\";\n}\nreturn \"Sync started\";"
     },
+    "ploud.lock": {
+      "desc": "Lock the synchronization with Ploud while you make a batch of changes. Always call unlock in a finally block. The lock is also released when the script ends, when the mini app is closed or reloaded, and after 2 minutes. Calling lock again restarts the 2 minutes, so call it regularly during a longer batch; a single unlock releases it. It does not stop a synchronization already running, nor undo changes.",
+      "params": [],
+      "snippet": "await sdk.ploud.lock();\ntry {\n    // your changes\n} finally {\n    await sdk.ploud.unlock();\n}"
+    },
+    "ploud.unlock": {
+      "desc": "Release the lock taken with lock, then synchronize.",
+      "params": [],
+      "snippet": "await sdk.ploud.unlock();"
+    },
+    "ploud.isLocked": {
+      "desc": "Return true while the synchronization with Ploud is locked, by a script or by an editing screen of the app.",
+      "params": [],
+      "snippet": "return await sdk.ploud.isLocked();"
+    },
     "ploud.open": {
       "desc": "Open the Ploud view, where the user can set up the service.",
       "params": [],
@@ -1903,7 +1918,7 @@
       "snippet": "const wines = await sdk.cellar.wine.getAll();\nreturn wines.filterBy(\"name\", \"cha\", { ignoreCase: true, mode: \"startsWith\" }).count;"
     },
     "Collection#find": {
-      "desc": "Get the first item whose property (dotted path allowed) equals a value, or undefined.",
+      "desc": "Get the first item whose property (dotted path allowed) equals a value, or for which a function returns true.",
       "params": [
         {
           "name": "prop",

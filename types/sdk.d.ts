@@ -472,21 +472,24 @@ declare class SDK {
 // ---------------------------------------------------------------------------
 
 /**
- * Iterable result list. It has no `.length`: use `.count`, `.isEmpty`, `.first`
- * and `.toArray()`. `map` and `filter` return a Collection.
+ * An Array with helpers (`count`, `isEmpty`, `first`, `last`, `filterBy`, `sortBy`, `toArray`).
+ * `map`, `filter` and `slice` return a Collection.
  */
-declare class Collection<T = unknown> implements Iterable<T> {
+declare class Collection<T = unknown> extends Array<T> {
     constructor(items?: T[]);
-    [Symbol.iterator](): Iterator<T>;
     forEach(callback: (item: T, index: number, array: T[]) => void): this;
     map<U>(callback: (item: T, index: number, array: T[]) => U): Collection<U>;
+    filter<S extends T>(callback: (item: T, index: number, array: T[]) => item is S): Collection<S>;
     filter(callback: (item: T, index: number, array: T[]) => unknown): Collection<T>;
+    slice(start?: number, end?: number): Collection<T>;
     /** `prop` accepts a dotted path ("color.name"). Default mode is "equals". */
     filterBy(
         prop: string,
         value: unknown,
         options?: { ignoreCase?: boolean; mode?: "equals" | "startsWith" },
     ): Collection<T>;
+    find<S extends T>(predicate: (item: T, index: number, array: T[]) => item is S, thisArg?: unknown): S | undefined;
+    find(predicate: (item: T, index: number, array: T[]) => unknown, thisArg?: unknown): T | undefined;
     /** First item whose property (dotted path allowed) equals `value`. */
     find(prop: string, value: unknown): T | undefined;
     /** New sorted Collection. Empty values go last. */
@@ -648,10 +651,10 @@ declare class Wine extends Model {
     drinkPeriod?: Period;
     /** Serving temperature range in °C (`from` = min, `to` = max). Not a date range, unlike `apogee` and `drinkPeriod`. */
     service?: Period;
-    orders?: Order[];
-    documents?: Document[];
-    rackItems?: RackItem[];
-    tastingNotes?: TastingNotes[];
+    orders?: Collection<Order>;
+    documents?: Collection<Document>;
+    rackItems?: Collection<RackItem>;
+    tastingNotes?: Collection<TastingNotes>;
 
     countryId: string | null;
     regionId: string | null;
@@ -756,7 +759,7 @@ declare class TastingNotes extends Model {
     color: Color | null;
     wineId: string | null;
     observintoire?: unknown;
-    documents?: Document[];
+    documents?: Collection<Document>;
     /** Reads a `Date`; writes accept a `Date` or seconds since epoch. */
     get date(): Date | null;
     set date(value: Date | number | null);
@@ -798,8 +801,8 @@ declare class Rack extends Model {
     gridDirection: number;
     gridSizeMode: number;
     gridCustomNaming: RackCustomNaming | null;
-    rackItems: RackItem[] | null;
-    intervals: RackInterval[] | null;
+    rackItems: Collection<RackItem> | null;
+    intervals: Collection<RackInterval> | null;
 
     getRackItem(row: number, column: number): RackItem | null;
     /** Throw INVALID_PARAMS when the position is outside the rack. */
