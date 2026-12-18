@@ -109,9 +109,12 @@ window.SDK_CATALOG = {
         snippet: "await sdk.ui.openAccount();"
     },
     "ui.openObservintoire": {
-        desc: "Open the Observintoire view.",
-        params: [{ name: "params", type: "object", optional: true }],
-        snippet: "await sdk.ui.openObservintoire({});"
+        desc: "Open the Observintoire view, optionally with a search.",
+        params: [
+            { name: "params", type: "object", optional: true },
+            { name: "params.query", type: "string", optional: true }
+        ],
+        snippet: "await sdk.ui.openObservintoire();\nawait sdk.ui.openObservintoire({ query: \"Margaux 2015\" });"
     },
     "ui.openSupportUs": {
         desc: "Open the Support Us view.",
@@ -725,6 +728,25 @@ window.SDK_CATALOG = {
     "ploud.open": {
         desc: "Open the Ploud view, where the user can set up the service.",
         snippet: "await sdk.ploud.open();"
+    },
+
+    // ---- observintoire ----
+    "observintoire.open": {
+        desc: "Open the Observintoire view, optionally with a search. Accepts the search text or an options object.",
+        params: [
+            { name: "params", type: "string | object", optional: true },
+            { name: "params.query", type: "string", optional: true }
+        ],
+        snippet: "await sdk.observintoire.open();\nawait sdk.observintoire.open(\"Margaux 2015\");\nawait sdk.observintoire.open({ query: \"Margaux 2015\" });"
+    },
+
+    "observintoire.startScan": {
+        desc: "Start a label scan (iOS only for now). Without a value the camera opens. With an image (an https URL or the path of a script file) the app scans it. The app shows the result: nothing is returned to the script. Accepts the value or an options object.",
+        params: [
+            { name: "params", type: "string | object", optional: true },
+            { name: "params.fileOrUrl", type: "string", optional: true }
+        ],
+        snippet: "await sdk.observintoire.startScan();\nawait sdk.observintoire.startScan(\"https://example.com/label.jpg\");\nawait sdk.observintoire.startScan({ fileOrUrl: \"label.jpg\" });"
     },
 
     // ---- csv ----
