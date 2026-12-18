@@ -14,6 +14,7 @@ const REQUEST_TIMEOUTS = Object.freeze({
     dialogPrompt: NO_TIMEOUT,
     dialogPick: NO_TIMEOUT,
     uiShare: NO_TIMEOUT,
+    observintoireStartScan: FILE_TIMEOUT,
     backupCreateFile: FILE_TIMEOUT,
     csvCreateFiles: FILE_TIMEOUT,
     pdfCreateFile: FILE_TIMEOUT,
@@ -807,6 +808,24 @@ class PloudService {
     }
 }
 
+class ObservintoireService {
+    async open(params) {
+        if (typeof params === "string") {
+            params = { query: params };
+        }
+
+        return _gateway.send("uiOpenObservintoire", params ?? {});
+    }
+
+    async startScan(params) {
+        if (typeof params === "string") {
+            params = { fileOrUrl: params };
+        }
+
+        return (await _gateway.send("observintoireStartScan", params ?? {})) === true;
+    }
+}
+
 class CsvService {
     async createFiles(params) {
         params = params ?? {};
@@ -1183,6 +1202,7 @@ class SDK {
         this.haptics = new HapticsService();
         this.backup = new BackupService();
         this.ploud = new PloudService();
+        this.observintoire = new ObservintoireService();
         this.csv = new CsvService();
         this.pdf = new PdfService();
         this.files = new FilesService();
@@ -1975,6 +1995,7 @@ class Wine extends Model {
 
         if (data.rackItems && Array.isArray(data.rackItems)) {
             this.rackItems = new Collection(data.rackItems.map(item => new RackItem(item)));
+            for (const item of this.rackItems) item.wine = this;
         }
 
         if (data.tastingNotes && Array.isArray(data.tastingNotes)) {

@@ -362,6 +362,13 @@ declare class PloudService {
     open(): Promise<unknown>;
 }
 
+declare class ObservintoireService {
+    /** Opens the Observintoire view, with the search when a query is given. */
+    open(params?: string | { query?: string }): Promise<unknown>;
+    /** iOS only for now. Camera without a value; otherwise scans an https URL or a script file. */
+    startScan(params?: string | { fileOrUrl?: string }): Promise<boolean>;
+}
+
 declare class CsvService {
     /** With `documents: true`, documents and JSON data are exported too. */
     createFiles(params?: { documents?: boolean }): Promise<SDKFile[] | null>;
@@ -460,6 +467,7 @@ declare class SDK {
     readonly haptics: HapticsService;
     readonly backup: BackupService;
     readonly ploud: PloudService;
+    readonly observintoire: ObservintoireService;
     readonly csv: CsvService;
     readonly pdf: PdfService;
     readonly files: FilesService;
