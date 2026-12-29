@@ -51,7 +51,8 @@ return wines.map(w => w.name).toArray();
 
 ## Votre première mini-app
 
-Une mini-app est une page HTML. Enregistrez ceci sous le nom `index.html` :
+Une mini-app est une page HTML. Celle-ci liste les vins en stock et ouvre celui que vous touchez. Enregistrez-la sous le
+nom `index.html` :
 
 ```html
 <!DOCTYPE html>
@@ -59,28 +60,57 @@ Une mini-app est une page HTML. Enregistrez ceci sous le nom `index.html` :
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="ploc:name" content="Ma mini-app">
-<meta name="ploc:icon" content="puzzle">
-<title>Ma mini-app</title>
+<!-- Lus par PLOC : le nom et l'icône de la mini-app. -->
+<meta name="ploc:name" content="Mes vins">
+<meta name="ploc:icon" content="bottle">
+<!-- Lus par la galerie communautaire : utiles seulement pour y publier. -->
+<meta name="description" content="Liste les vins en stock et ouvre celui que vous touchez.">
+<meta name="author" content="your-github-username">
+<meta name="ploc:version" content="1.0.0">
+<meta name="ploc:category" content="cellar">
+<meta name="ploc:permissions" content="read">
+<title>Mes vins</title>
+<style>
+    :root { color-scheme: light dark; --bg: #f5f0eb; --card: #fff; --text: #2c2c2c; --accent: #7b2d42; }
+    @media (prefers-color-scheme: dark) {
+        :root { --bg: #1c1a1b; --card: #2a2627; --text: #f1ecea; --accent: #d0657f; }
+    }
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, system-ui, Arial, sans-serif; margin: 0; padding: 20px; padding-bottom: calc(20px + env(safe-area-inset-bottom)); background: var(--bg); color: var(--text); }
+    h1 { color: var(--accent); margin: 0 0 16px; font-size: 1.4rem; }
+    button { display: block; width: 100%; min-height: 44px; margin-top: 8px; padding: 12px 16px; border: 0; border-radius: 12px; background: var(--card); color: var(--text); font: inherit; text-align: left; }
+</style>
 </head>
 <body>
-<p id="out">Chargement...</p>
+<h1>Mes vins</h1>
+<div id="summary">Chargement...</div>
+<div id="list"></div>
 
 <script>
 (() => {
-    const out = document.getElementById("out");
+    const summary = document.getElementById("summary");
+    const list = document.getElementById("list");
 
     async function init() {
         if (typeof sdk === "undefined") {
-            out.textContent = "Ouvrez cette page depuis PLOC.";
+            summary.textContent = "Ouvrez cette mini-app depuis PLOC.";
             return;
         }
         try {
             const wines = await sdk.cellar.wine.getAll();
-            out.textContent = wines.count + " vins";
+            const stock = wines.filter(w => (w.bottles ?? 0) > 0).toArray();
+
+            summary.textContent = stock.length ? `${stock.length} vin(s) en stock` : "Aucun vin en stock : ajoutez-en un dans PLOC.";
+
+            for (const wine of stock.slice(0, 20)) {
+                const button = document.createElement("button");
+                button.textContent = wine.name;
+                button.addEventListener("click", () => sdk.ui.openWine(wine.id));
+                list.append(button);
+            }
         } catch (error) {
             if (error.code === "PERMISSION_DENIED") return sdk.ui.closeWindow();
-            out.textContent = "Une erreur est survenue : " + error.message;
+            summary.textContent = "Une erreur est survenue : " + error.message;
         }
     }
 
@@ -93,27 +123,33 @@ Une mini-app est une page HTML. Enregistrez ceci sous le nom `index.html` :
 
 Ensuite :
 
-1. Placez la page sur un hébergement statique en HTTPS (GitHub Pages, par exemple).
+1. Placez la page sur un hébergement statique en HTTPS (GitHub Pages, par exemple). Elle est publique : n'y mettez ni
+   secret ni donnée privée.
 2. Dans PLOC, connecté à votre compte PLOC, ouvrez le menu, allez dans **Services > Mini-apps**, touchez
    **Ajouter une mini-app** et collez l'adresse de la page.
 3. Ouvrez la mini-app. PLOC vous demande si elle peut lire votre cave ; l'accès en écriture est demandé séparément.
 
-Ce que montre cet exemple :
+Les règles à suivre :
 
-- `ploc:name` et `ploc:icon` sont le nom et l'icône affichés dans PLOC. Les noms d'icônes sont listés dans
-  [ploc-miniapps](https://github.com/PLOC-app/ploc-miniapps/tree/main/site/icons) ; `puzzle` est l'icône générique.
-- Le code est placé dans une IIFE (un `<script type="module">` convient aussi). PLOC injecte `sdk.js` dans la page, et
-  tous les noms de premier niveau de ce fichier (`Wine`, `Order`, `Rack`, `Color`, `Document`, `Collection`...) sont
-  pris, tout comme `sdk` et `auth` : en déclarer un au premier niveau d'un script empêche la page de fonctionner. Ne
-  chargez pas non plus `sdk.js` vous-même.
-- Dans un navigateur ordinaire, `sdk` n'existe pas, d'où le test `typeof sdk === "undefined"`.
-- Si l'utilisateur refuse l'accès, l'appel lève une erreur dont le `code` est `"PERMISSION_DENIED"` : fermez la mini-app
-  au lieu de redemander. Faites la première lecture seule, pas dans un `Promise.all`.
-- Les données de la cave sont affichées avec `textContent`, pas avec `innerHTML`.
+- **Nom et icône** : `ploc:name` (40 caractères maximum) et `ploc:icon`, à choisir parmi
+  [ces icônes](https://github.com/PLOC-app/ploc-miniapps/tree/main/site/icons) (`puzzle` si aucune ne convient).
+- **Noms réservés** : PLOC injecte `sdk.js` dans la page. Ne le chargez donc jamais vous-même, et ne déclarez jamais
+  `sdk`, `auth` ou un nom du SDK (`Wine`, `Order`, `Rack`...) au premier niveau : la page ne se chargerait pas. Placez
+  chaque script dans une IIFE, comme ci-dessus, ou utilisez `<script type="module">`.
+- **Accès refusé** : l'appel lève une erreur dont le `code` est `"PERMISSION_DENIED"`. Fermez la mini-app, ne redemandez
+  jamais en boucle. Faites la première lecture seule, avant tout `Promise.all` : chaque appel en attente redemanderait
+  l'accès.
+- **Modifications de la cave** : demandez d'abord confirmation avec `sdk.dialog.confirm`, en disant ce qui va changer, et
+  déclarez `ploc:permissions` à `write`.
+- **Les données de la cave** sont affichées avec `textContent`, jamais avec `innerHTML`.
+- **Interface** : pensée d'abord pour le mobile, thèmes clair et sombre, zones tactiles d'au moins 44 px, listes
+  limitées, et un message clair pendant le chargement, quand il n'y a rien à afficher, en cas d'erreur et quand `sdk` est
+  absent (navigateur ordinaire). Indiquez la langue de la page dans `<html lang>`.
 
-Pour un point de départ plus complet, voyez le
-[`TEMPLATE.html`](https://github.com/PLOC-app/ploc-miniapps/blob/main/TEMPLATE.html) de la galerie
-[ploc-miniapps](https://github.com/PLOC-app/ploc-miniapps).
+Pour aller plus loin, partez du [`TEMPLATE.html`](https://github.com/PLOC-app/ploc-miniapps/blob/main/TEMPLATE.html) de la
+galerie communautaire. Pour y publier votre mini-app, suivez son
+[guide de contribution](https://github.com/PLOC-app/ploc-miniapps/blob/main/CONTRIBUTING.md) (en anglais), qui contient
+toutes les règles.
 
 ## Exemples
 
